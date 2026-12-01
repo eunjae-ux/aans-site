@@ -72,7 +72,6 @@ LANGS = {
         desc="ALL ABOUT NOIRS（オール・アバウト・ノワールズ）日本公式サイト。独自の世界観の上に築かれた、ファッションブランド。ファーストコレクション「CUT 01. URBAN EXOSKELETON」をご紹介します。次回ポップアップはソウルにて開催予定です。",
         title="ALL ABOUT NOIRS（オール・アバウト・ノワールズ）公式サイト",
         site_name="ALL ABOUT NOIRS",
-        brand_reading="オール・アバウト・ノワールズ",
         intro_w=652, intro_box=540, full_w=538,
         intro=[
             "独自の世界観の上に築かれた、ファッションブランド。{m}その名のとおり — ひとつのブラックではなく、いくつものノワール。",
@@ -108,15 +107,15 @@ STORY_EN = ["EASTERN STRUCTURE", "URBAN ENCLOSURE", "NOIR DENSITY"]
 STORY_IMG = ["08-2652_A-1", "09-2673_B-1", "08-2608_B-2"]
 PRODUCTS = [  # in collection order; photos are img/product-1…9 (Figma PD_list 2668:2491),
               # hover shots img/product-1…9-hover (PD_Hover 2668:2497)
-    "SHELTER 3LAYER JUMPER",
-    "SHELTER 3LAYER JACKET",
-    "SHELTER 3LAYER COAT",
-    "EXOSHELL GOOSE DOWN PARKA",
-    "FRAME WOVEN S/S TEE",
-    "FRAME WAFFLE L/S TEE",
-    "FRAME TWILL HOODIE",
-    "SHELTER NYLON TROUSERS",
-    "SHELTER CORDUROY TROUSERS",
+    "Shelter 3Layer Jumper",
+    "Shelter 3Layer Jacket",
+    "Shelter 3Layer Coat",
+    "Exoshell Goose Down Parka",
+    "Frame Woven S/S Tee",
+    "Frame Waffle L/S Tee",
+    "Frame Twill Hoodie",
+    "Shelter Nylon Trousers",
+    "Shelter Corduroy Trousers",
 ]
 
 
@@ -304,7 +303,7 @@ def page(key):
         f'  <meta property="og:url" content="{url(key)}" />',
         f'  <meta property="og:title" content="{e(page_title)}" />',
         f'  <meta property="og:description" content="{e(L["desc"])}" />',
-        f'  <meta property="og:image" content="{SITE}/og-image.jpg" />',
+        f'  <meta property="og:image" content="{SITE}/og-image.jpg?v=2" />',
         '  <meta property="og:image:width" content="1200" />',
         '  <meta property="og:image:height" content="630" />',
         '  <meta property="og:image:alt" content="All About Noirs — CUT 01. URBAN EXOSKELETON" />',
@@ -313,11 +312,10 @@ def page(key):
         '  <meta name="twitter:card" content="summary_large_image" />',
         f'  <meta name="twitter:title" content="{e(page_title)}" />',
         f'  <meta name="twitter:description" content="{e(L["desc"])}" />',
-        f'  <meta name="twitter:image" content="{SITE}/og-image.jpg" />',
+        f'  <meta name="twitter:image" content="{SITE}/og-image.jpg?v=2" />',
     ])
-    # the brand heading is the page's h1; JP adds its katakana reading
-    brand = (f'<h1 class="title" data-t="brand">ALL ABOUT NOIRS<br />\n        <span class="brand-name-ja">{L["brand_reading"]}</span>\n      </h1>'
-             if "brand_reading" in L else '<h2 class="title" data-t="brand">ALL ABOUT NOIRS</h2>')
+    # the brand heading, the same in every language
+    brand = '<h2 class="title" data-t="brand">ALL ABOUT NOIRS</h2>'
     # The list holds only the other languages, without brackets.
     menu = "\n".join(
         f'            <li><a href="{R}{LANGS[k]["dir"] + "/" if LANGS[k]["dir"] else ""}index.html" hreflang="{LANGS[k]["lang"]}"'
@@ -331,7 +329,7 @@ def page(key):
     stories = []
     for n, ((st, kr_suffix, body), en, img_name) in enumerate(zip(L["stories"], STORY_EN, STORY_IMG), 1):
         title = f'<span class="en">{en}</span>' + (f" {e(kr_suffix)}" if kr_suffix else "")
-        stories.append(f'''    <section class="story">
+        stories.append(f'''    <section class="story story--{n}">
       {thumb(img_name)}
       <div class="story__text reveal" data-t="story-{n}" style="--st:{st}">
         <h3 class="story__title">{title}</h3>
@@ -361,7 +359,7 @@ def page(key):
     kv_slides = "\n".join("          " + kv_slide(i, st) for i, st in enumerate([
         "--x:55%", "--x:62%", "--x:40%", "--x:50%;--y:0%;--vy:0%;--o:50% 0%", "--x:55%"], 1))
     products = "\n".join(f'''          <li class="product">
-            <div class="product__media">{img(f"product-{i}", "(max-width: 767px) 48vw, 315px")}{img(f"product-{i}-hover", "(max-width: 767px) 48vw, 315px", extra=' class="product__hover"')}<span class="product__badge" aria-hidden="true">RELEASE 01.2027</span></div>
+            <div class="product__media">{img(f"product-{i}", "(max-width: 767px) 48vw, 315px")}{img(f"product-{i}-hover", "(max-width: 767px) 48vw, 315px", extra=' class="product__hover"')}<span class="product__badge" aria-hidden="true">ONLINE RELEASE 01.2027</span></div>
             <p class="product__name">{n}</p>
           </li>''' for i, n in enumerate(PRODUCTS, 1))
 
@@ -389,6 +387,7 @@ def page(key):
   <link rel="preconnect" href="https://use.typekit.net" crossorigin />
   <!-- Neue Haas Grotesk Display + Text, Roman 400 / Bold 700 (Adobe Fonts web project) -->
   <link rel="stylesheet" href="https://use.typekit.net/zei5hzd.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500&display=swap" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />{jp_font}{en_font}
   <link rel="stylesheet" href="{{R}}style.css?v={VER}" />
   <script type="importmap">{{ "imports": {{ "three": "https://unpkg.com/three@0.160.0/build/three.module.min.js" }} }}</script>
@@ -455,15 +454,16 @@ def page(key):
         </div>
       </div>
       <div class="kv__text">
-        <p class="kv__line" style="--b:454;--i:0">CUT 01. URBAN EXOSKELETON</p>
-        <p class="kv__line" style="--b:414;--i:1">Eastern Structure</p>
-        <p class="kv__line" style="--b:301;--i:2">Enclosed, Not Exposed</p>
-        <p class="kv__line" style="--b:50;--i:3">All About Noirs</p>
+        <p class="kv__line" style="--b:334;--i:0">CUT 01. URBAN EXOSKELETON</p>
+        <p class="kv__line" style="--b:286;--i:1">Eastern Structure</p>
+        <p class="kv__line" style="--b:262;--i:2">Urban Enclosure</p>
+        <p class="kv__line" style="--b:238;--i:3">Noir Density</p>
+        <p class="kv__line" style="--b:50;--i:4">All About Noirs</p>
       </div>
       <!-- release band along the bottom of the visible screen (runs on a loop) -->
-      <div class="kv__band" role="note" aria-label="CUT 01 release: January 2027">
+      <div class="kv__band" role="note" aria-label="CUT 01 online release: January 2027">
         <div class="kv__band-track" aria-hidden="true">
-{"".join('          <span>CUT 01 — RELEASE 01.2027</span>' + chr(10) for _ in range(12))}        </div>
+{"".join('          <span>CUT 01 — ONLINE RELEASE 01.2027</span>' + chr(10) for _ in range(12))}        </div>
       </div>
     </section>
 
@@ -517,7 +517,7 @@ def page(key):
       </div>
 
       <div class="collection">
-        <h2 class="title collection__title">CUT 01. LINEUP<small class="collection__sub">Pop-up Exclusive Preview</small></h2>
+        <h2 class="title collection__title">CUT 01. LINEUP</h2>
         <div class="collection__track" data-drag-scroll data-lenis-prevent-horizontal>
           <ul class="collection__strip">
 {products}
@@ -531,7 +531,7 @@ def page(key):
         </div>
         <p class="launch__soon">COMING SOON</p>
         <!-- channels: Instagram / email live, the rest not open yet -->
-        <div class="social"><a class="social__icon" href="https://www.instagram.com/allaboutnoirs/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.75" y="2.75" width="18.5" height="18.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4.25" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.4" cy="6.6" r="1.15" fill="currentColor"/></svg></a><a class="social__icon" href="mailto:allaboutnoirs@aa-official.com" aria-label="Email allaboutnoirs@aa-official.com"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.75" y="2.75" width="18.5" height="18.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M2.75 2.75 12 11.5l9.25-8.75" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></a><span class="social__icon is-off" role="img" aria-label="X (coming soon)"><svg viewBox="0 0 24 24" aria-hidden="true"><path transform="translate(2.75 2.75) scale(0.771)" fill="currentColor" d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></span><span class="social__icon is-off" role="img" aria-label="YouTube (coming soon)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.75" y="2.75" width="18.5" height="18.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9.75 8.25v7.5L16 12Z" fill="currentColor"/></svg></span><span class="social__icon is-off" role="img" aria-label="Spotify (coming soon)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.75" y="2.75" width="18.5" height="18.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6.75 9.25c3.6-1.1 7.4-.8 10.5.9M7.4 12.4c3-.85 6-.6 8.6.75M8 15.4c2.4-.6 4.7-.45 6.8.55" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg></span></div>
+        <div class="social"><a class="social__icon" href="https://www.instagram.com/allaboutnoirs/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><mask id="si-ig"><rect width="24" height="24" fill="#fff"/><circle cx="12" cy="12" r="4.5" fill="none" stroke="#000" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.3" fill="#000"/></mask><g fill="currentColor" mask="url(#si-ig)"><rect x="2" y="2" width="20" height="20" rx="5.6"/></g></svg></a><a class="social__icon" href="https://www.tiktok.com/@allaboutnoirs" target="_blank" rel="noopener" aria-label="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path transform="translate(1.5 1.5) scale(0.875)" fill="currentColor" d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></a><a class="social__icon" href="https://x.com/allaboutnoirs" target="_blank" rel="noopener" aria-label="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path transform="translate(2.5 2.5) scale(0.792)" fill="currentColor" d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a><a class="social__icon" href="mailto:allaboutnoirs@aa-official.com" aria-label="Email allaboutnoirs@aa-official.com"><svg viewBox="0 0 24 24" aria-hidden="true"><mask id="si-mail"><rect width="24" height="24" fill="#fff"/><path d="M3 6 12 13 21 6" fill="none" stroke="#000" stroke-width="1.9" stroke-linejoin="round"/></mask><g fill="currentColor" mask="url(#si-mail)"><rect x="2" y="4.5" width="20" height="15" rx="1.5"/></g></svg></a><span class="social__icon is-off" role="img" aria-label="YouTube (coming soon)"><svg viewBox="0 0 24 24" aria-hidden="true"><mask id="si-yt"><rect width="24" height="24" fill="#fff"/><path d="M9.8 8.9v6.7l5.8-3.35Z" fill="#000"/></mask><g fill="currentColor" mask="url(#si-yt)"><rect x="1.5" y="5" width="21" height="14.5" rx="4"/></g></svg></span><span class="social__icon is-off" role="img" aria-label="Spotify (coming soon)"><svg viewBox="0 0 24 24" aria-hidden="true"><mask id="si-sp"><rect width="24" height="24" fill="#fff"/><path d="M6.2 9.3c3.9-1.15 8.3-.85 11.7 1.05M6.9 12.55c3.2-.9 6.75-.65 9.6.9M7.6 15.6c2.6-.65 5.25-.5 7.55.7" fill="none" stroke="#000" stroke-width="1.75" stroke-linecap="round"/></mask><g fill="currentColor" mask="url(#si-sp)"><circle cx="12" cy="12" r="10.5"/></g></svg></span></div>
       </div>
 
       <footer class="footer">

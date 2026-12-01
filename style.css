@@ -16,6 +16,7 @@
      in --sbw so the design scale uses the real page width */
   --s: calc((100vw - var(--sbw, 0px)) / 1440);
   --gutter: 20px;
+  --font-title: "Oswald", sans-serif; /* English titles: Oswald Medium */
   --font-en: "neue-haas-grotesk-display", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-kr: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
 }
@@ -116,22 +117,12 @@ html.lenis body {
 }
 
 .title {
-  font-family: var(--font-en);
-  font-weight: 700;
+  font-family: var(--font-title);
+  font-weight: 500;
+  letter-spacing: 0.03em;
   font-size: 24px;
   line-height: 24px;
   color: var(--gray01);
-}
-
-/* JP brand heading: katakana reading under the logotype */
-.brand-name-ja {
-  display: block;
-  margin-top: 8px;
-  font-family: "Pretendard JP", "Pretendard", sans-serif;
-  font-weight: 400;
-  font-size: 12px;
-  line-height: 18px;
-  letter-spacing: 0.1em;
 }
 
 /* Text xs/Regular: 12px, one line every 24px (12px line + 12px gap). */
@@ -380,8 +371,9 @@ html[lang="en"] .body {
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  font-family: var(--font-en);
-  font-weight: 700;
+  font-family: var(--font-title);
+  font-weight: 500;
+  letter-spacing: 0.03em;
   font-size: 14px;
   line-height: 16px;
   color: var(--white);
@@ -407,8 +399,9 @@ html[lang="en"] .body {
 .lang__menu a {
   display: block;
   padding: 0;
-  font-family: var(--font-en);
-  font-weight: 700;
+  font-family: var(--font-title);
+  font-weight: 500;
+  letter-spacing: 0.03em;
   font-size: 14px;
   line-height: 16px;
   color: var(--white);
@@ -459,7 +452,7 @@ html[lang="en"] .body {
               stays put and scrolls with the page. --kv-p: 0 → 1 over the KV. */
 .kv {
   --kv-p: 0;
-  --band: 46px; /* release band height */
+  --band: 42px; /* release band height */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   position: relative;
   /* the photo runs to the bottom of the large viewport, i.e. on under a
@@ -582,9 +575,10 @@ html[lang="en"] .body {
   inset: 0 0 auto;
   height: 100%;
   height: max(560px, 100svh); /* the part of the screen the toolbar never covers */
-  font-family: var(--font-en);
-  font-weight: 700;
-  font-size: 22px;
+  font-family: var(--font-title);
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  font-size: 20px;
   line-height: 1.2;
   color: var(--gray01);
   text-transform: uppercase;
@@ -630,9 +624,10 @@ html[lang="en"] .body {
 .kv__band-track {
   display: flex;
   flex-shrink: 0;
-  font-family: var(--font-en);
-  font-weight: 700;
-  font-size: 22px; /* as the KV copy */
+  font-family: var(--font-title);
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  font-size: 20px; /* as the KV copy */
   line-height: 1;
   white-space: nowrap;
   animation: kv-band 40s linear infinite;
@@ -677,9 +672,7 @@ html[lang="en"] .body {
 .intro {
   width: 746px;
   max-width: calc(100% - var(--gutter) * 2);
-  /* same gap above the title as below the copy (the image's margin less
-     the copy's 6px of line-height below its last line) */
-  margin: calc(80 * var(--s) - 6px) auto 0;
+  margin: calc(130 * var(--s)) auto 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -693,12 +686,12 @@ html[lang="en"] .body {
   text-align: left;
 }
 
-/* The design centres a --box wide column and lets the (wider) text run out
-   of its right side; shifting the centred text by the overhang reproduces
-   the same left edge (KR/JP x=450, EN x=379). */
-@media (min-width: 1024px) {
-  .intro__body {
-    margin-left: calc((var(--w, 560) - var(--box, 560)) * 1px);
+/* desktop / tablet: the copy centred under its title (phones keep it left,
+   like their titles) */
+@media (min-width: 768px) {
+  .intro__body,
+  .cut__body {
+    text-align: center;
   }
 }
 
@@ -715,10 +708,11 @@ html[lang="en"] .body {
    rather than squeezing, so the design's line breaks never re-wrap. */
 .full__text {
   position: absolute;
-  left: min(calc(816 / 1440 * 100%), calc(100% - var(--tw, 538) * 1px - 8px - var(--gutter)));
-  /* last line's text 50px above the photo's bottom edge: the 24px line box
-     centres the 12px type, so the box itself sits 5px lower (45px) */
-  bottom: 45px;
+  /* lined up with the header logo: the gutter in from the left, and the last
+     line's text the same distance above the photo's bottom edge (the 24px
+     line box centres the 12px type, so the box itself sits 5px lower) */
+  left: var(--gutter);
+  bottom: calc(var(--gutter) - 5px);
   width: calc(var(--tw, 538) * 1px + 8px);
   max-width: calc(100% - var(--gutter) * 2);
 }
@@ -738,7 +732,9 @@ html[lang="en"] .body {
 .cut {
   width: fit-content;
   max-width: calc(100% - var(--gutter) * 2);
-  margin: calc(130 * var(--s)) auto calc(80 * var(--s));
+  /* same gap above the title as below the copy (the copy's box reaches
+     6px into the bottom margin) */
+  margin: calc(80 * var(--s) - 6px) auto calc(80 * var(--s));
   display: flex;
   flex-direction: column;
   gap: 24px;
@@ -779,6 +775,21 @@ html[lang="en"] .body {
   padding-right: var(--gutter);
 }
 
+/* story copy pinned to the bottom-left of its half, 10px in */
+@media (min-width: 768px) {
+  .story > .story__text {
+    align-self: end;
+    padding: 20px 20px 10px 10px;
+    gap: 14px; /* 8px title → copy (the copy's box starts 6px higher) */
+  }
+}
+
+@media (min-width: 1024px) {
+  .story > .story__text {
+    grid-column: 3 / -1; /* from the image's edge */
+  }
+}
+
 .story__title {
   font-weight: 400;
   font-size: 16px;
@@ -787,8 +798,9 @@ html[lang="en"] .body {
 }
 
 .story__title .en {
-  font-family: var(--font-en);
-  font-weight: 700;
+  font-family: var(--font-title);
+  font-weight: 500;
+  letter-spacing: 0.03em;
 }
 
 /* ---------- Outro: collection + launch + footer ---------- */
@@ -841,14 +853,6 @@ html[lang="en"] .body {
   text-transform: uppercase;
   margin-bottom: 24px;
   padding-right: 12px;
-}
-
-/* "Pop-up Exclusive Preview": 12px on the title's 24px line, same baseline */
-.collection__sub {
-  margin-left: 4px; /* the only gap after the title (no space between) */
-  font-size: 12px;
-  line-height: 0; /* sits on the title's baseline without growing its line */
-  white-space: nowrap;
 }
 
 /* The visible window; main.js slides the strip inside it with a transform */
@@ -910,7 +914,7 @@ html[lang="en"] .body {
   flex: 0 0 314.2px;
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 15px; /* photo → name (the original 7px plus 8px) */
 }
 
 /* Each card is one full-bleed 3:4 shot (Figma PD_list 2668:2491: 600×800
@@ -958,8 +962,9 @@ html[lang="en"] .body {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--font-en);
-  font-weight: 700;
+  font-family: var(--font-title);
+  font-weight: 500;
+  letter-spacing: 0.03em;
   font-size: 20px;
   line-height: 1;
   color: var(--white);
@@ -976,9 +981,10 @@ html[lang="en"] .body {
 
 .product__name {
   text-align: center;
-  font-family: var(--font-en);
-  font-weight: 700;
-  font-size: 14px;
+  /* in the body copy's type (Neue Haas Grotesk Text) */
+  font-family: "neue-haas-grotesk-text", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-weight: 400;
+  font-size: 12px; /* as the body copy */
   line-height: normal;
   color: var(--gray01);
 }
@@ -993,12 +999,14 @@ html[lang="en"] .body {
   align-items: center;
   justify-content: center;
   gap: 32px;
-  font-family: var(--font-en);
-  font-weight: 700;
+  font-family: var(--font-title);
+  font-weight: 500;
+  letter-spacing: 0.03em;
   text-align: center;
 }
 
 .launch__lines {
+  letter-spacing: 0.03em;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -1052,9 +1060,9 @@ html[lang="ja"] .launch__note {
 .launch__soon {
   margin-top: -24px; /* sits close under the title (the block's gap is 32px) */
   font-size: 16px;
-  font-weight: 700; /* as the title's "Pop-up Exclusive Preview" */
+  font-weight: 500;
+  letter-spacing: 0.03em;
   line-height: 24px;
-  letter-spacing: 0.32px;
   color: var(--gray01);
 }
 
@@ -1083,8 +1091,9 @@ html[lang="ja"] .launch__note {
 /* same type as the header's SHOP / language menu, in capitals */
 .footer__copy,
 .footer__top {
-  font-family: var(--font-en);
-  font-weight: 700;
+  font-family: var(--font-title);
+  font-weight: 500;
+  letter-spacing: 0.03em;
   font-size: 14px;
   line-height: 16px;
   color: var(--white);
@@ -1126,8 +1135,8 @@ html[lang="ja"] .launch__note {
 
 .social__icon svg {
   display: block;
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
 }
 
 a.social__icon:hover {
@@ -1155,7 +1164,7 @@ a.social__icon:hover {
      design line starts on its own line and only wraps if it has to. */
 
   .intro {
-    margin-top: 66px;
+    margin-top: 120px;
   }
 
   .full {
@@ -1164,7 +1173,7 @@ a.social__icon:hover {
 
 
   .cut {
-    margin: 120px auto 64px;
+    margin: 58px auto 64px;
   }
 
   /* image column = the pair rows' image (half of the row) in every story and
@@ -1212,13 +1221,6 @@ a.social__icon:hover {
     --gutter: 16px;
   }
 
-  /* phones: the subtitle on its own line under the title */
-  .collection__sub {
-    display: block;
-    margin: 6px 0 0;
-    line-height: normal;
-  }
-
   /* footer: one line on phones */
   .footer__copy,
   .footer__top {
@@ -1245,11 +1247,11 @@ a.social__icon:hover {
      design's spacing (bottoms 444 / 414 / 301 / 50 on a 990px-tall screen),
      scaled to the screen height. */
   .kv {
-    --band: 38px;
+    --band: 36px;
   }
 
   .kv__band-track {
-    font-size: 17px; /* as the KV copy */
+    font-size: 16px; /* as the KV copy */
   }
 
   .kv__band-track span {
@@ -1258,7 +1260,7 @@ a.social__icon:hover {
 
   .kv__text {
     --u: calc(100svh / 990);
-    font-size: 17px;
+    font-size: 16px;
     display: grid;
     grid-template-columns: minmax(0, calc(916 / 1440 * 100%)) max-content;
     align-content: end;
@@ -1271,9 +1273,9 @@ a.social__icon:hover {
   }
 
   /* gap between lines = difference of their bottoms − one line box */
-  .kv__line:nth-child(2) { margin-top: max(6px, calc((454 - 414) * var(--u) - 1.2em)); }
-  .kv__line:nth-child(3) { margin-top: max(16px, calc((414 - 301) * var(--u) - 1.2em)); }
-  .kv__line:nth-child(4) { margin-top: max(32px, calc((301 - 50) * var(--u) - 1.2em)); }
+  /* the three story names sit as one block, 24px under the title */
+  .kv__line:nth-child(2) { margin-top: 24px; } /* title → the three names */
+  .kv__line:nth-child(5) { margin-top: max(32px, calc((238 - 50) * var(--u) - 1.2em)); }
 
   .title {
     font-size: 20px;
@@ -1286,7 +1288,7 @@ a.social__icon:hover {
   }
 
   .intro {
-    margin-top: 34px;
+    margin-top: 96px;
   }
 
   .intro .title {
@@ -1314,7 +1316,7 @@ a.social__icon:hover {
   }
 
   .cut {
-    margin: 96px auto 48px;
+    margin: 42px auto 48px; /* ≈ the space under the copy's last line */
   }
 
   .cut .title {
@@ -1328,7 +1330,7 @@ a.social__icon:hover {
 
   .story__text {
     padding: 24px 6px 48px;
-    gap: 10px; /* title → copy: ≈15px between the letters (web 21px) */
+    gap: 8px; /* title → copy */
   }
 
   /* the last story copy already ends with 48px of padding (plus the space
@@ -1351,7 +1353,7 @@ a.social__icon:hover {
   }
 
   .product__name {
-    font-size: 11px; /* bold: fits the narrower cards on one line */
+    font-size: 11px;
   }
 
 
@@ -1427,10 +1429,10 @@ a.social__icon:hover {
   left: 0;
   top: 0;
   z-index: 2;
-  font-family: var(--font-en);
-  font-weight: 700;
+  font-family: var(--font-title);
+  font-weight: 500;
   font-size: 12px;
-  letter-spacing: 0;
+  letter-spacing: 0.03em;
   line-height: 1;
   text-transform: uppercase;
   color: var(--white);
@@ -1509,7 +1511,9 @@ a.social__icon:hover {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: 700;
+  font-family: var(--font-title);
+  font-weight: 500;
+  letter-spacing: 0.03em;
   font-size: 24px;
   line-height: normal;
   text-transform: uppercase;
