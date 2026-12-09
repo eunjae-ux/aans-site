@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import { VERTEX_SHADER, FRAGMENT_SHADER } from "./shaders.js?v=20261201153245";
-import { loadLogoTexture } from "./logoTexture.js?v=20261201153245";
+import { VERTEX_SHADER, FRAGMENT_SHADER } from "./shaders.js?v=20261209101147";
+import { loadLogoTexture } from "./logoTexture.js?v=20261209101147";
 
 // Intro (Figma A_Intro, 2597:1545), layered over the top of the home page.
 //
@@ -31,7 +31,9 @@ const FADE_FROM = 0.55; // the layer starts fading onto home here (0–1 of the 
 const FILL_BLUR = 0.22; // gaussian defocus once the logo fills the screen (screen-height units)
 const SURFACE = 2600; // ms for the symbol to come into focus after s5
 const SCRUB = 0.75; // viewport heights of scrolling to go through the whole intro
-const COMMIT = 0.6; // past this, letting go glides the rest of the way
+const COMMIT = 0.6; // past this (scrolling down), it glides the rest of the way
+const SPRING = 13; // stiffness of p following the scroll input (critically damped)
+const STEP = 1 / 240; // spring integration step, s
 const asset = (path) => new URL(path, import.meta.url).href;
 
 const root = document.documentElement;
@@ -215,7 +217,8 @@ async function start() {
   // "home"   handed over; the overlay is gone and the page scrolls normally
   let state = "intro";
   let target = 0; // where the scroll input has taken the intro
-  let p = 0; // eased toward target every frame
+  let p = 0; // follows target every frame (spring)
+  let vel = 0; // p's velocity, per second
   let raf = 0;
   let last = performance.now() * 0.001;
 
@@ -324,18 +327,40 @@ async function start() {
 
     // follow the scroll input with the same soft easing as the page scroll
     if (!overlay.classList.contains("is-open") && opened()) overlay.classList.add("is-open");
-    p = reduced.matches ? target : THREE.MathUtils.clamp(THREE.MathUtils.damp(p, target, 10, dt), 0, 1);
-    // settle exactly on the target (the damp only approaches it asymptotically;
-    // the ends need an exact 0 / 1 so the hand-over can't hang at 99.x%)
-    if (Math.abs(target - p) < 0.004) p = target;
+    // A critically damped spring rather than a plain damp: its velocity
+    // carries over smoothly between wheel notches and when the target jumps
+    // (the commit below), so the zoom never stalls and then lurches forward.
+    if (reduced.matches) {
+      p = target;
+      vel = 0;
+    } else {
+      for (let h = dt; h > 0; h -= STEP) {
+        const s = Math.min(h, STEP);
+        vel += (SPRING * SPRING * (target - p) - 2 * SPRING * vel) * s;
+        p += vel * s;
+      }
+      if (p <= 0 || p >= 1) vel = 0;
+      p = THREE.MathUtils.clamp(p, 0, 1);
+    }
+    // settle exactly on the target (the spring only approaches it
+    // asymptotically; the ends need an exact 0 / 1 so the hand-over can't
+    // hang at 99.x% — the layer is fully faded by then anyway)
+    if (Math.abs(target - p) < 0.003 && Math.abs(vel) < 0.05) {
+      p = target;
+      vel = 0;
+    }
     render();
 
     if (p >= 1 && target >= 1) {
-      // scrolled all the way through: hand over to the page for good
+      // scrolled all the way through: hand over to the page for good. The
+      // layer is already invisible, so tearing it down waits a frame — it
+      // doesn't land on the same frame as the page's own hand-over work.
       state = "home";
       finish();
-      renderer.dispose();
-      overlay.remove();
+      requestAnimationFrame(() => {
+        overlay.remove();
+        (window.requestIdleCallback ?? setTimeout)(() => renderer.dispose());
+      });
       return;
     }
     raf = requestAnimationFrame(frame);
@@ -346,21 +371,16 @@ async function start() {
   };
 
   // move the intro by a scroll distance in px (positive = down)
-  let idle = 0;
   // scrolling only works once the opening has fully played
   const opened = () => openingDone && performance.now() - symbolAt >= SURFACE;
   const scrub = (dy) => {
     if (!opened()) return;
     target = Math.min(Math.max(target + dy / (SCRUB * vh), 0), 1);
+    // past COMMIT going down, carry straight on to the end — right away, while
+    // it's still moving, instead of waiting for the input to stop (waiting
+    // let it slow almost to a halt and then speed up again)
+    if (dy > 0 && target >= COMMIT) target = 1;
     loop();
-    // once the input pauses: past COMMIT going down, finish the move for them
-    clearTimeout(idle);
-    idle = setTimeout(() => {
-      if (state === "intro" && dy > 0 && target >= COMMIT) {
-        target = 1;
-        loop();
-      }
-    }, 160);
   };
 
   // ---------- input ----------
